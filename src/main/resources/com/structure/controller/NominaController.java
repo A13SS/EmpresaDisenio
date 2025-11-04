@@ -1,6 +1,8 @@
 package resources.com.structure.controller;
 
 import resources.com.structure.dao.NominaDAO;
+import resources.com.structure.dao.NominaDAOImpl;
+import resources.com.structure.factory.DAOFactory;
 
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
@@ -40,11 +42,11 @@ public class NominaController extends HttpServlet {
                 return;
             }
 
-            NominaDAO nominaDAO = new NominaDAO();
+            NominaDAO nominaDAOImpl = DAOFactory.getNominaDAO();
             Map<String, Object> empleado = null;
 
             try {
-                empleado = nominaDAO.obtenerNomina(dni);
+                empleado = nominaDAOImpl.obtenerNomina(dni);
             } catch (SQLException e) {
                 e.printStackTrace();
                 request.setAttribute("error", "Error al consultar la base de datos.");

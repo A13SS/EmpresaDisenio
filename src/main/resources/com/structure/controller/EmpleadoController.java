@@ -1,11 +1,12 @@
 package resources.com.structure.controller;
 import resources.com.structure.dao.EmpleadoDAO;
+import resources.com.structure.dao.EmpleadoDAOImpl;
+import resources.com.structure.factory.DAOFactory;
 import resources.com.structure.model.Empleado;
 
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 import javax.servlet.RequestDispatcher;
@@ -45,10 +46,10 @@ protected void doGet(HttpServletRequest request, HttpServletResponse response) t
 
         if (opcion.equals("listar")) {
 
-            EmpleadoDAO empleadoDAO = new EmpleadoDAO();
+            EmpleadoDAO empleadoDAOImpl = DAOFactory.getEmpleadoDAO();
             List<Empleado> lista = new ArrayList<>();
             try {
-                lista = empleadoDAO.obtenerEmpleados();
+                lista = empleadoDAOImpl.obtenerEmpleados();
                 for (Empleado emple : lista) {
                     System.out.println(emple);
                 }
@@ -86,12 +87,12 @@ protected void doGet(HttpServletRequest request, HttpServletResponse response) t
                 return;
             }
 
-            EmpleadoDAO empleadoDAO = new EmpleadoDAO();
+            EmpleadoDAO empleadoDAOImpl = DAOFactory.getEmpleadoDAO();
             List<Empleado> resultados = new ArrayList<>();
 
             try {
                 //Llamamos al meotodo que devuelve una lista de empleados
-                resultados = empleadoDAO.buscarEmpleados(campo, valor);
+                resultados = empleadoDAOImpl.buscarEmpleados(campo, valor);
             } catch (SQLException e) {
                 e.printStackTrace();
                 request.setAttribute("error", "Error al consultar la base de datos.");

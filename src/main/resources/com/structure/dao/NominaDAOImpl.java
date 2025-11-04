@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
-public class NominaDAO {
+public class NominaDAOImpl implements NominaDAO {
     private Connection connection;
     private PreparedStatement statement;
     private boolean estadoOperacion;

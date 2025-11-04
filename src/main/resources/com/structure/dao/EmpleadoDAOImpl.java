@@ -12,11 +12,12 @@ import resources.com.structure.conexion.Conexion;
 import resources.com.structure.model.Empleado;
 import resources.com.structure.model.Nomina;
 
-public class EmpleadoDAO {
+public class EmpleadoDAOImpl implements EmpleadoDAO {
     private Connection connection;
     private PreparedStatement statement;
     private boolean estadoOperacion;
 
+    @Override
     public List<Empleado> obtenerEmpleados() throws SQLException {
         ResultSet resultSet = null;
         List<Empleado> listaEmpleados = new ArrayList<>();
@@ -46,6 +47,7 @@ public class EmpleadoDAO {
         return listaEmpleados;
     }
 
+    @Override
     public  List<Empleado> buscarEmpleados(String campo, String valor) throws SQLException {
         ResultSet resultSet = null;
         List<Empleado> empleados = new ArrayList<>();
@@ -83,6 +85,7 @@ public class EmpleadoDAO {
         return empleados;
     }
 
+    @Override
     public Integer obtenerIdPorDni(String dni) throws SQLException {
         String sql = "SELECT id FROM empleados WHERE dni = ?";
         try (Connection conn = obtenerConexion();
@@ -97,6 +100,7 @@ public class EmpleadoDAO {
         }
     }
 
+    @Override
     public boolean editarEmpleado(Empleado empleado) throws SQLException {
         String dni = empleado.getDni();
         if (dni == null || dni.isEmpty()) {
