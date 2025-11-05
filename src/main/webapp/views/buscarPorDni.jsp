@@ -18,7 +18,7 @@
 <body>
 <div class="container">
     <h1>BUSCAR EMPLEADO POR DNI</h1>
-    <form action="nomina" method="post">
+    <form action="front" method="post">
         <label for="dni" id="esDni">DNI del empleado:</label>
         <input type="text" id="dni" name="dni" required>
         <input type="hidden" name="opcion" value="buscarSalario">
