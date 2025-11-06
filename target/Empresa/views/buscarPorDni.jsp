@@ -18,7 +18,7 @@
 <body>
 <div class="container">
     <h1>BUSCAR EMPLEADO POR DNI</h1>
-    <form action="nomina" method="post">
+    <form action="front" method="post">
         <label for="dni" id="esDni">DNI del empleado:</label>
         <input type="text" id="dni" name="dni" required>
         <input type="hidden" name="opcion" value="buscarSalario">
@@ -31,7 +31,7 @@
         <h3>Empleado:</h3>
         <p><strong>Nombre:</strong> <c:out value="${nombre}" /></p>
         <p><strong>DNI:</strong> <c:out value="${dni}" /></p>
-        <p><strong>Salario:</strong> <c:out value="${sueldo}" /> $</p>
+        <p><strong>Salario:</strong> <c:out value="${empleado.sueldo_calculado}" /> $</p>
     </c:if>
 
     <c:if test="${not empty error}">

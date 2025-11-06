@@ -11,8 +11,10 @@ import java.util.Set;
 import resources.com.structure.conexion.Conexion;
 import resources.com.structure.model.Empleado;
 import resources.com.structure.model.Nomina;
+import resources.com.structure.strategy.CalculadoraDeSueldos;
+import resources.com.structure.strategy.SueldoStrategy;
 
-public class EmpleadoDAOImpl implements EmpleadoDAO {
+public class EmpleadoDAOImpl extends BaseDAO implements EmpleadoDAO {
     private Connection connection;
     private PreparedStatement statement;
     private boolean estadoOperacion;
@@ -138,8 +140,9 @@ public class EmpleadoDAOImpl implements EmpleadoDAO {
                     return false;
                 }
 
-                // Calculamos el sueldo
-                double sueldo = new Nomina().sueldo(empleado);
+                // Calculamos el sueldo usando la estrategia
+                CalculadoraDeSueldos estrategiaSueldo = new SueldoStrategy();
+                double sueldo = estrategiaSueldo.sueldoBase(empleado);
 
                 // Actualizamos nominas con el ID real
                 try (PreparedStatement stmtNom = conn.prepareStatement(sqlMergeNomina)) {
@@ -158,9 +161,4 @@ public class EmpleadoDAOImpl implements EmpleadoDAO {
         }
     }
 
-
-
-    private Connection obtenerConexion() throws SQLException {
-        return Conexion.getConnection();
-    }
 }

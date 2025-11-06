@@ -43,13 +43,13 @@
 <h1>MENU DE OPCIONES DE LA EMPRESA</h1>
 <table border="1">
     <tr>
-        <td><a href="empleados?opcion=listar"> Listar todo los empleados</a></td>
+        <td><a href="front?opcion=listar"> Listar todo los empleados</a></td>
     </tr>
     <tr>
-        <td><a href="nomina?opcion=buscarPorDni"> Buscar el salario de un empleado por su DNI</a></td>
+        <td><a href="front?opcion=buscarPorDni"> Buscar el salario de un empleado por su DNI</a></td>
     </tr>
     <tr>
-        <td><a href="empleados?opcion=buscarEmpleado">Buscar empleado para editarlo</a></td>
+        <td><a href="front?opcion=buscarEmpleado">Buscar empleado para editarlo</a></td>
     </tr>
 </table>
 </body>

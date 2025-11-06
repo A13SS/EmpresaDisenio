@@ -51,7 +51,7 @@
 </head>
 <body>
 <h1>BUSCAR EMPLEADO POR CUALQUIERA DE SUS ELEMENTOS</h1>
-<form action="empleados" method="post">
+<form action="front" method="post">
     <input type="hidden" name="opcion" value="buscarEmpleado">
     <label for="campo">Campo de búsqueda:</label>
     <select name="campo" id="campo" required>
@@ -87,7 +87,7 @@
                 <td><c:out value="${emp.categoria}" /></td>
                 <td><c:out value="${emp.anyos}" /></td>
                 <td>
-                    <a href="empleados?opcion=editar&dni=<c:out value="${emp.dni}" />">Editar</a>
+                    <a href="front?opcion=editar&dni=<c:out value="${emp.dni}" />">Editar</a>
                 </td>
             </tr>
         </c:forEach>

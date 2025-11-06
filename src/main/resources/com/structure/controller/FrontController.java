@@ -2,6 +2,7 @@ package resources.com.structure.controller;
 
 import resources.com.structure.dao.EmpleadoDAO;
 import resources.com.structure.dao.NominaDAO;
+import resources.com.structure.exceptions.DatosNoCorrectosException;
 import resources.com.structure.factory.DAOFactory;
 import resources.com.structure.model.Empleado;
 
@@ -49,6 +50,28 @@ public class FrontController extends HttpServlet{
             } else if ("buscarPorDni".equals(opcion)) {
                 request.getRequestDispatcher("/views/buscarPorDni.jsp").forward(request, response);
 
+            } else if ("editar".equals(opcion)) {
+                String dni = request.getParameter("dni");
+                if (dni == null || dni.trim().isEmpty()) {
+                    request.setAttribute("error", "DNI no proporcionado.");
+                    forward(request, response, "/views/error.jsp");
+                    return;
+                }
+
+                //Busca el empleado y lo mete en lista que sera de un solo empleado
+                EmpleadoDAO empleadoDAO = DAOFactory.getEmpleadoDAO();
+                List<Empleado> empleados = empleadoDAO.buscarEmpleados("dni", dni);
+                if (empleados.isEmpty()) {
+                    request.setAttribute("error", "Empleado no encontrado.");
+                    forward(request, response, "/views/error.jsp");
+                    return;
+                }
+
+                //Coge el unico empleado de la lista
+                Empleado emp = empleados.get(0);
+                request.setAttribute("empleado", emp);
+                forward(request, response, "/views/editarEmpleado.jsp");
+
             } else {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, "Opción no soportada");
             }
@@ -85,7 +108,7 @@ public class FrontController extends HttpServlet{
                 EmpleadoDAO empleadoDAOImpl = DAOFactory.getEmpleadoDAO();
                 List<Empleado> resultados;
 
-                //Llamamos al meotodo que devuelve una lista de empleados
+                //Llamamos al metodo que devuelve una lista de empleados
                 resultados = empleadoDAOImpl.buscarEmpleados(campo, valor);
 
                 // Enviamos los resultados al JSP (puede estar vacía)
@@ -116,6 +139,58 @@ public class FrontController extends HttpServlet{
 
                 request.getRequestDispatcher("/views/buscarPorDni.jsp").forward(request, response);
 
+            } else if ("editar".equals(opcion)) {
+                String dni = request.getParameter("dni");
+                String nombre = request.getParameter("nombre");
+                String sexo = request.getParameter("sexo");
+                String categoriaStr = request.getParameter("categoria");
+                String anyosStr = request.getParameter("anyos");
+
+                // Validaciones
+                if (dni == null || dni.trim().isEmpty() ||
+                        nombre == null || nombre.trim().isEmpty() ||
+                        sexo == null || sexo.trim().isEmpty() ||
+                        categoriaStr == null || anyosStr == null) {
+                    request.setAttribute("error", "Todos los campos son obligatorios.");
+                    request.setAttribute("empleado", new Empleado(nombre, dni, sexo.charAt(0),
+                            Integer.parseInt(categoriaStr), Integer.parseInt(anyosStr)));
+                    forward(request, response, "/views/editarEmpleado.jsp");
+                    return;
+                }
+
+                int categoria, anyos;
+                try {
+                    categoria = Integer.parseInt(categoriaStr);
+                    anyos = Integer.parseInt(anyosStr);
+                } catch (NumberFormatException e) {
+                    request.setAttribute("error", "Categoría y Años deben ser números.");
+                    request.setAttribute("empleado", new Empleado(nombre, dni, sexo.charAt(0), -1, -1));
+                    forward(request, response, "/views/editarEmpleado.jsp");
+                    return;
+                }
+
+                Empleado emp = new Empleado();
+                emp.setDni(dni.trim());
+                emp.setNombre(nombre.trim());
+                emp.setSexo(sexo.charAt(0));
+                emp.setCategoria(categoria);
+                emp.setAnyos(anyos);
+
+                EmpleadoDAO empleadoDAO = DAOFactory.getEmpleadoDAO();
+                boolean exito = empleadoDAO.editarEmpleado(emp);
+
+                if (exito) {
+                    request.setAttribute("mensaje", "Empleado actualizado correctamente.");
+                    // Redirigimos a la búsqueda para ver los resultados actualizados
+                    List<Empleado> resultados = empleadoDAO.buscarEmpleados("dni", dni);
+                    request.setAttribute("resultados", resultados);
+                    forward(request, response, "/views/buscarEmpleado.jsp");
+                } else {
+                    request.setAttribute("error", "No se pudo actualizar el empleado.");
+                    request.setAttribute("empleado", emp);
+                    forward(request, response, "/views/editarEmpleado.jsp");
+                }
+
             } else {
                 response.sendError(HttpServletResponse.SC_NOT_FOUND, "Opción POST no soportada");
             }
@@ -127,6 +202,8 @@ public class FrontController extends HttpServlet{
         } catch (IllegalArgumentException e) {
             request.setAttribute("error", "Campo de búsqueda inválido.");
             forward(request, response, "/views/buscarEmpleado.jsp");
+        } catch (DatosNoCorrectosException e) {
+            throw new RuntimeException(e);
         }
     }
 

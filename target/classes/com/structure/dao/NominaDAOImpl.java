@@ -1,6 +1,9 @@
 package resources.com.structure.dao;
 
 import resources.com.structure.conexion.Conexion;
+import resources.com.structure.model.Empleado;
+import resources.com.structure.strategy.CalculadoraDeSueldos;
+import resources.com.structure.strategy.SueldoStrategy;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -9,11 +12,12 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
-public class NominaDAOImpl implements NominaDAO {
+public class NominaDAOImpl extends BaseDAO implements NominaDAO {
     private Connection connection;
     private PreparedStatement statement;
     private boolean estadoOperacion;
 
+    @Override
     public Map<String, Object> obtenerNomina(String dni) throws SQLException {
         ResultSet resultSet = null;
 
@@ -35,6 +39,19 @@ public class NominaDAOImpl implements NominaDAO {
                 Map<String, Object> resultado = new HashMap<>();
                 resultado.put("nombre", resultSet.getString("nombre"));
                 resultado.put("sueldo", resultSet.getDouble("sueldo"));
+
+                //Cogemos los datos para calcular de nuevo el sueldo
+                int categoria = resultSet.getInt("categoria");
+                int anyos = resultSet.getInt("anyos");
+
+                Empleado emp = new Empleado();
+                emp.setCategoria(categoria);
+                emp.setAnyos(anyos);
+
+                CalculadoraDeSueldos estrategia = new SueldoStrategy();
+                double sueldoCalculado = estrategia.sueldoBase(emp);
+
+                resultado.put("sueldo_calculado", sueldoCalculado);
                 return resultado;
             }
 
@@ -44,7 +61,5 @@ public class NominaDAOImpl implements NominaDAO {
 
         return null;
     }
-    private Connection obtenerConexion() throws SQLException {
-        return Conexion.getConnection();
-    }
+
 }

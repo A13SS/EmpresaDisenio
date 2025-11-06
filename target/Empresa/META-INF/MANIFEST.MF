@@ -1,5 +1,5 @@
 Manifest-Version: 1.0
 Created-By: IntelliJ IDEA
-Built-By: aleja
+Built-By: usuario_
 Build-Jdk: Oracle OpenJDK 25
 
